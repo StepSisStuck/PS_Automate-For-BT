@@ -2,6 +2,14 @@
 
 PS Automate for BeyondTrust is a lightweight helper utility written in C# that launches Microsoft Edge in a per-session profile with the BeyondTrust-specific configuration required for automated password safe workflows. The tool parses the `TargetURL` argument passed in from BeyondTrust, launches `msedgedriver` on a session-specific port, starts Microsoft Edge with the proper flags, and then immediately terminates the WebDriver process so that the browser remains open for the user.
 
+## Why This Utility Matters
+This code exists to eliminate the manual and error-prone steps engineers previously had to perform each time BeyondTrust initiated a password safe session. By scripting the browser bootstrap process, the organization gains several tangible benefits:
+
+- **Consistent access to privileged sessions.** The helper guarantees that Edge always launches with the expected configuration, session isolation, and automation hooks, reducing failed launches that disrupt technicians and end users.
+- **Reduced operational toil.** Automating the driver startup and cleanup removes repetitive tasks from support staff, allowing them to focus on remediation activities instead of babysitting session setup.
+- **Improved auditability.** Centralized logging captures exactly how the session was launched, supporting compliance reviews and post-incident investigations without relying on manual notes.
+- **Faster recovery from BeyondTrust regressions.** Because the utility is owned in-house, the team can deliver targeted fixes and enhancements instead of waiting on vendor hotfixes that may introduce additional problems.
+
 ## Features
 - Extracts the BeyondTrust-provided `TargetURL` command-line argument.
 - Creates an isolated Edge user data directory for the current Windows session.
