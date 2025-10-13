@@ -65,4 +65,4 @@ If the `TargetURL` argument is missing or empty, the utility logs the issue and 
 - Overall, the current fix regresses functionality, increases risk, and confuses users. A proper hotfix or resolution is urgently required instead of a workaround that exacerbates the situation.
 
 ## License
-This project does not currently specify a license. Add one if redistribution or open-source hosting is planned.
+This project is under the [Apache 2.0 license. ](https://github.com/StepSisStuck/PS_Automate-For-WebApp-BT/blob/main/LICENSE)
