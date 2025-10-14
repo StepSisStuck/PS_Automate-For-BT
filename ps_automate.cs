@@ -12,7 +12,7 @@ namespace ps_automate1
             string logPath = @"C:\Temp\edge_launch.log";
             try
             {
-                // 1️⃣ Extract TargetURL
+                // Extract TargetURL
                 string targetUrl = "";
                 foreach (var arg in args)
                 {
@@ -29,7 +29,7 @@ namespace ps_automate1
                     return;
                 }
 
-                // 2️⃣ Use Session ID for unique profile & port
+                // Prepare session-specific profile and port
                 int sessionId = Process.GetCurrentProcess().SessionId;
                 string baseProfileDir = @"C:\Temp\EdgeProfiles";
                 string sessionProfileDir = Path.Combine(baseProfileDir, $"Session_{sessionId}");
@@ -37,7 +37,7 @@ namespace ps_automate1
 
                 int driverPort = 17500 + sessionId;
 
-                // 3️⃣ Start msedgedriver
+                // Start msedgedriver
                 string driverPath = @"C:\Program Files\BeyondTrust\pbpsmon\msedgedriver.exe";
                 var driverStart = new ProcessStartInfo
                 {
@@ -50,10 +50,9 @@ namespace ps_automate1
 
                 File.AppendAllText(logPath, $"{DateTime.Now}: Launching msedgedriver on port {driverPort}\r\n");
                 var driverProc = Process.Start(driverStart);
+                Thread.Sleep(1000);
 
-                Thread.Sleep(1000); // let it bind to the port
-
-                // 4️⃣ Launch Edge
+                // Launch Edge
                 string edgeArgs =
                     $"--inprivate " +
                     $"--user-data-dir=\"{sessionProfileDir}\" " +
@@ -64,26 +63,49 @@ namespace ps_automate1
                 {
                     FileName = @"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
                     Arguments = edgeArgs,
-                    UseShellExecute = true,
-                    WindowStyle = ProcessWindowStyle.Normal
+                    UseShellExecute = false,
+                    RedirectStandardOutput = false,
+                    RedirectStandardError = false,
+                    CreateNoWindow = true
                 };
 
                 File.AppendAllText(logPath, $"{DateTime.Now}: Launching Edge with args: {edgeArgs}\r\n");
-                Process.Start(edgeStart);
+                var edgeProc = Process.Start(edgeStart);
 
-                // 5️⃣ Kill msedgedriver right after launching Edge
+                // Kill msedgedriver shortly after Edge starts
                 if (driverProc != null && !driverProc.HasExited)
                 {
-                    Thread.Sleep(500); // short buffer so Edge is definitely up
+                    Thread.Sleep(500);
                     try
                     {
                         driverProc.Kill();
-                        File.AppendAllText(logPath, $"{DateTime.Now}: msedgedriver killed after Edge launch.\r\n");
+                        File.AppendAllText(logPath, $"{DateTime.Now}: msedgedriver killed.\r\n");
                     }
                     catch (Exception ex)
                     {
                         File.AppendAllText(logPath, $"{DateTime.Now}: Failed to kill msedgedriver: {ex}\r\n");
                     }
+                }
+
+                // When Edge is closed, delete the session profile
+                if (edgeProc != null)
+                {
+                    edgeProc.EnableRaisingEvents = true;
+                    edgeProc.Exited += (s, e) =>
+                    {
+                        try
+                        {
+                            if (Directory.Exists(sessionProfileDir))
+                            {
+                                Directory.Delete(sessionProfileDir, true);
+                                File.AppendAllText(logPath, $"{DateTime.Now}: Deleted session profile {sessionProfileDir} after Edge closed.\r\n");
+                            }
+                        }
+                        catch (Exception ex)
+                        {
+                            File.AppendAllText(logPath, $"{DateTime.Now}: Failed to delete session profile after Edge closed: {ex}\r\n");
+                        }
+                    };
                 }
             }
             catch (Exception ex)
